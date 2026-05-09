@@ -10,12 +10,13 @@ This project is a simple AWS MediaConvert job launcher that uploads local input 
   - folder path + glob filter
   - explicit file paths list
 - CLI support for specifying job types, templates, input sources, and output settings
+- Interactive job creation wizard with guided prompts
 - Automatic temporary bucket creation and cleanup
 - Download of output assets from S3 to a local destination folder
 
 ## Project Structure
 
-- `main.py` - main application logic and CLI entrypoint
+- `main.py` - main application logic and CLI entrypoint with interactive wizard support
 - `templates/video-to-video.json` - template for video format conversion
 - `templates/video-to-audio.json` - template for extracting audio from video
 - `templates/audio-to-audio.json` - template for audio format conversion
@@ -110,6 +111,12 @@ python main.py --list-templates
 python main.py --list-presets
 ```
 
+### Run the interactive wizard
+
+```bash
+python main.py --interactive
+```
+
 ### Extract specific audio components
 
 ```bash
@@ -125,6 +132,12 @@ python main.py --job-type audio-to-audio --preset all --input-files song.mp3
 python main.py --job-type audio-to-audio --preset vocals --input-files song.mp3
 python main.py --job-type audio-to-audio --preset instrumental --input-files song.mp3
 python main.py --job-type audio-to-audio --preset right-channel --input-files song.mp3
+```
+
+### Specify destination folder
+
+```bash
+python main.py --job-type video-to-video --preset youtube-high --input-folder /path/to/videos --dest-folder /path/to/output
 ```
 
 ### Specify output settings

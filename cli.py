@@ -1,0 +1,37 @@
+import argparse
+from settings import DEFAULT_JOB_TYPE, JOB_CATEGORIES, JOB_TYPES
+from templates import list_templates, list_presets
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description='Run AWS MediaConvert jobs using JSON templates.')
+    parser.add_argument('--job-type', default=DEFAULT_JOB_TYPE, choices=JOB_TYPES, help='Type of conversion job')
+    parser.add_argument('--preset', help='Preset for the job type (e.g., youtube-high for video-to-video)')
+    parser.add_argument('--input-folder', help='Folder path containing input files')
+    parser.add_argument('--input-filter', help='Glob filter for files in the input folder (defaults based on job type)')
+    parser.add_argument('--input-files', nargs='+', help='One or more explicit input file paths')
+    parser.add_argument('--dest-folder', help='Local destination folder for downloaded outputs')
+    parser.add_argument('--output-container', help='Output container format (e.g., MP4, MOV)')
+    parser.add_argument('--output-video-codec', help='Output video codec (e.g. H_264, H_265)')
+    parser.add_argument('--output-audio-codec', help='Output audio codec (e.g. AAC, MP3)')
+    parser.add_argument('--output-bitrate', type=int, help='Output bitrate in bits per second')
+    parser.add_argument('--interactive', action='store_true', help='Run an interactive job creation wizard')
+    parser.add_argument('--list-templates', action='store_true', help='List available templates and exit')
+    parser.add_argument('--list-presets', action='store_true', help='List available presets grouped by job type and exit')
+    return parser.parse_args()
+
+
+def print_templates():
+    print('Available templates:')
+    for name in list_templates():
+        print(f'  - {name}')
+
+
+def print_presets():
+    print('Available presets by job type:')
+    for job_type in JOB_TYPES:
+        category_names = [cat for cat, types in JOB_CATEGORIES.items() if job_type in types]
+        category_label = f" ({', '.join(category_names)})" if category_names else ''
+        print(f'  {job_type}{category_label}:')
+        for preset in list_presets().get(job_type, []):
+            print(f'    - {preset}')
