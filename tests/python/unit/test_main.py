@@ -12,6 +12,9 @@ def _base_args(**kwargs):
     args.gpu = False
     args.watermark = None
     args.thumbnail = False
+    args.transcribe = False
+    args.language = 'en'
+    args.whisper_model = 'base'
     args.job_type = 'video-to-video'
     args.preset = None
     args.input_folder = None
@@ -70,6 +73,8 @@ def test_main_aws_pipeline(mocker):
         output_settings={'container': 'mp4'},
         watermark=None,
         generate_thumbnail=False,
+        transcribe=False,
+        language='en',
     )
 
 

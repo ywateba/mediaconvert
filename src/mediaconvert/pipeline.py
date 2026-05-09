@@ -12,6 +12,7 @@ from mediaconvert.aws_clients import create_aws_clients
 from mediaconvert.inputs import get_upload_key, resolve_input_files
 from mediaconvert.settings import DEFAULT_FILTERS, DEFAULT_DEST_FOLDER, ROLE_ARN
 from mediaconvert.templates import apply_output_settings, load_job_template, set_job_input_and_destination
+from mediaconvert.transcribe import AUDIO_OUTPUT_JOB_TYPES, run_aws_transcription
 
 console = Console()
 
@@ -83,6 +84,8 @@ def run_ad_hoc_pipeline(
     output_settings: dict | None = None,
     watermark: str | None = None,
     generate_thumbnail: bool = False,
+    transcribe: bool = False,
+    language: str = "en-US",
 ) -> None:
     s3_resource, s3_client, mc_client = create_aws_clients()
     template_settings = load_job_template(job_type, preset)
@@ -106,7 +109,8 @@ def run_ad_hoc_pipeline(
     console.print(Panel(
         f"[bold cyan]AWS MediaConvert[/bold cyan]\n"
         f"Job: [green]{job_type}[/green] | Preset: [green]{preset or 'default'}[/green] | "
-        f"Files: [yellow]{len(files_to_process)}[/yellow] | Bucket: [dim]{bucket_name}[/dim]",
+        f"Files: [yellow]{len(files_to_process)}[/yellow] | Bucket: [dim]{bucket_name}[/dim] | "
+        f"Transcribe: {'[green]Yes[/green]' if transcribe else '[dim]No[/dim]'}",
         expand=False,
     ))
 
@@ -198,3 +202,42 @@ def run_ad_hoc_pipeline(
             bucket.objects.all().delete()
             bucket.delete()
         console.print("[bold green]✓ All done! Bucket cleaned up.[/bold green]")
+
+    # --- Transcription (after cleanup so it doesn't block teardown) ---
+    if transcribe and job_type in AUDIO_OUTPUT_JOB_TYPES:
+        _, transcribe_client, _ = create_aws_clients()
+        # Build S3 URIs for all audio outputs in the temp bucket (already downloaded)
+        # We transcribe the local files using the filenames we know
+        audio_files_in_dest = [
+            f for f in Path(dest_folder).glob("*.mp3")
+        ] + [
+            f for f in Path(dest_folder).glob("*.wav")
+        ]
+        if audio_files_in_dest:
+            # Re-upload audio to a dedicated transcribe bucket, or use local files
+            # Simpler: use boto3 transcribe with local file URI via a temp S3 upload
+            console.print("[cyan]Starting AWS Transcription jobs...[/cyan]")
+            unique_id_short = str(uuid.uuid4())[:8]
+            # Upload audio files for transcription
+            tr_bucket = f"aryland-temp-transcribe-{unique_id_short}"
+            s3_client.create_bucket(Bucket=tr_bucket)
+            try:
+                audio_s3_uris = []
+                for af in audio_files_in_dest:
+                    key = f"audio/{af.name}"
+                    s3_client.upload_file(str(af), tr_bucket, key)
+                    audio_s3_uris.append(f"s3://{tr_bucket}/{key}")
+                
+                # AWS Transcribe language codes use dashes e.g. en-US not en
+                lang_code = language if "-" in language else f"{language}-US" if language == "en" else language
+                run_aws_transcription(
+                    audio_s3_uris=audio_s3_uris,
+                    dest_folder=dest_folder,
+                    transcribe_client=transcribe_client,
+                    language_code=lang_code,
+                    unique_id=unique_id,
+                )
+            finally:
+                tr_bkt = s3_resource.Bucket(tr_bucket)
+                tr_bkt.objects.all().delete()
+                tr_bkt.delete()

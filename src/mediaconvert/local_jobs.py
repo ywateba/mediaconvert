@@ -9,6 +9,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeEl
 
 from mediaconvert.inputs import resolve_input_files
 from mediaconvert.settings import JOB_TYPES
+from mediaconvert.transcribe import AUDIO_OUTPUT_JOB_TYPES, run_local_transcription
 
 DOCKER_IMAGE = "mediaconvert-local"
 console = Console()
@@ -131,8 +132,11 @@ def _process_file(
     watermark: str | None,
     generate_thumbnail: bool,
     progress: Progress,
+    transcribe: bool = False,
+    language: str = "en",
+    whisper_model: str = "base",
 ) -> None:
-    """Process a single file — run the main command plus optional thumbnail."""
+    """Process a single file — run the main command, optional thumbnail, optional transcription."""
     filename = file_path.name
     abs_input = str(file_path.parent.resolve())
 
@@ -166,6 +170,21 @@ def _process_file(
         except subprocess.CalledProcessError as e:
             console.print(f"  [yellow]Warning: Thumbnail failed for {filename}:[/yellow] {e.stderr.decode(errors='replace')}")
 
+    # Transcription: whisper runs on the audio output file already in abs_dest
+    if transcribe and job_type in AUDIO_OUTPUT_JOB_TYPES:
+        stem = Path(filename).stem
+        # Determine the audio output filename produced by the main command
+        audio_out = f"{stem}.mp3" if job_type == "video-to-audio" else f"{stem}.wav"
+        if preset in ("vocals", "instrumental"):
+            audio_out = f"{stem}.wav"  # demucs always outputs wav
+        run_local_transcription(
+            audio_filenames=[audio_out],
+            abs_output_dir=abs_dest,
+            use_gpu=use_gpu,
+            language=language,
+            model=whisper_model,
+        )
+
 
 def run_local_pipeline(
     job_type: str = JOB_TYPES[0],
@@ -178,6 +197,9 @@ def run_local_pipeline(
     use_gpu: bool = False,
     watermark: str | None = None,
     generate_thumbnail: bool = False,
+    transcribe: bool = False,
+    language: str = "en",
+    whisper_model: str = "base",
 ) -> None:
     if not dest_folder:
         raise ValueError("dest_folder must be provided for local jobs.")
@@ -192,7 +214,8 @@ def run_local_pipeline(
     console.print(Panel(
         f"[bold cyan]Local MediaConvert[/bold cyan]\n"
         f"Job: [green]{job_type}[/green] | Preset: [green]{preset or 'default'}[/green] | "
-        f"Files: [yellow]{len(files)}[/yellow] | GPU: {'[green]Yes[/green]' if use_gpu else '[dim]No[/dim]'}",
+        f"Files: [yellow]{len(files)}[/yellow] | GPU: {'[green]Yes[/green]' if use_gpu else '[dim]No[/dim]'} | "
+        f"Transcribe: {'[green]Yes[/green]' if transcribe else '[dim]No[/dim]'}",
         expand=False,
     ))
 
@@ -209,7 +232,8 @@ def run_local_pipeline(
                 executor.submit(
                     _process_file,
                     fp, job_type, preset, abs_dest, output_settings,
-                    use_gpu, watermark, generate_thumbnail, progress
+                    use_gpu, watermark, generate_thumbnail, progress,
+                    transcribe, language, whisper_model,
                 ): fp
                 for fp in files
             }

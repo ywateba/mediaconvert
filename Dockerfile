@@ -7,8 +7,8 @@ RUN apt-get update && apt-get install -y \
     libsox-fmt-all \
     && rm -rf /var/lib/apt/lists/*
 
-# Install demucs for AI source separation
-RUN pip install --no-cache-dir demucs
+# Install demucs (AI source separation) and openai-whisper (transcription)
+RUN pip install --no-cache-dir demucs openai-whisper
 
 # Default working directory inside the container
 WORKDIR /workdir

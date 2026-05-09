@@ -27,6 +27,8 @@ def main():
         "output_settings": None,
         "watermark": getattr(args, "watermark", None),
         "generate_thumbnail": getattr(args, "thumbnail", False),
+        "transcribe": getattr(args, "transcribe", False),
+        "language": getattr(args, "language", "en"),
     }
 
     if args.interactive:
@@ -44,12 +46,15 @@ def main():
         config["output_settings"] = output_settings or None
 
     if getattr(args, "local", False):
-        local_config = {k: v for k, v in config.items() if k not in ("watermark", "generate_thumbnail")}
+        local_config = {k: v for k, v in config.items() if k not in ("watermark", "generate_thumbnail", "transcribe", "language")}
         run_local_pipeline(
             **local_config,
             use_gpu=getattr(args, "gpu", False),
             watermark=config.get("watermark"),
             generate_thumbnail=config.get("generate_thumbnail", False),
+            transcribe=config.get("transcribe", False),
+            language=config.get("language", "en"),
+            whisper_model=getattr(args, "whisper_model", "base"),
         )
     else:
         run_ad_hoc_pipeline(**config)

@@ -24,6 +24,10 @@ def parse_args():
     # Optional enhancement flags
     parser.add_argument('--watermark', help='Path to a watermark image file (PNG) to overlay on video outputs (optional)')
     parser.add_argument('--thumbnail', action='store_true', help='Generate a thumbnail image for video outputs')
+    parser.add_argument('--transcribe', action='store_true', help='Transcribe audio output to text after job completes')
+    parser.add_argument('--language', default='en', help='Language code for transcription (e.g. en, fr, es). Default: en')
+    parser.add_argument('--whisper-model', default='base', dest='whisper_model',
+                        help='Whisper model size for local transcription: tiny, base, small, medium, large. Default: base')
 
     # Informational flags
     parser.add_argument('--list-templates', action='store_true', help='List available templates and exit')
