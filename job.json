@@ -1,0 +1,11 @@
+{
+    "job_type": "audio-to-audio",
+    "preset": "vocals",
+    "input_files": [
+        "/home/arywatt/Videos/media/MP3Now.com_YouTube_Enrique-Iglesias-Hero_Media_koJlIGDImiU_009_128k.mp3"
+    ],
+    "dest_folder": "/home/arywatt/Music",
+    "transcribe": true,
+    "local": true,
+    "gpu": false
+}

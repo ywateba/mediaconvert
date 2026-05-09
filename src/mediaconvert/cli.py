@@ -17,6 +17,7 @@ def parse_args():
     parser.add_argument('--output-bitrate', type=int, help='Output bitrate in bits per second')
 
     # Execution mode flags
+    parser.add_argument('--config', help='Path to a JSON file containing job configuration parameters')
     parser.add_argument('--interactive', action='store_true', help='Run the interactive wizard')
     parser.add_argument('--local', action='store_true', help='Run the job locally using Docker instead of AWS MediaConvert')
     parser.add_argument('--gpu', action='store_true', help='Enable GPU acceleration for local Docker jobs (requires NVIDIA Docker runtime)')

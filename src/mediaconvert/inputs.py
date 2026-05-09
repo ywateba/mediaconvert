@@ -108,7 +108,16 @@ def resolve_input_files(
     input_files: list[str] | None,
 ) -> list[Path]:
     if input_files:
-        paths = [Path(p) for p in input_files]
+        paths = []
+        base_dir = Path(input_folder) if input_folder else None
+        
+        for p in input_files:
+            path = Path(p)
+            # If the path is relative and we have a base_dir, join it
+            if not path.is_absolute() and base_dir:
+                path = base_dir / path
+            paths.append(path)
+
         missing = [str(p) for p in paths if not p.exists()]
         if missing:
             raise FileNotFoundError(f"The following input files were not found: {', '.join(missing)}")

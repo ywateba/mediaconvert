@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mediaconvert"
+version = "0.1.0"
+description = "Media conversion and processing pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "boto3>=1.26.0",
+    "aws-cdk-lib>=2.0.0",
+    "constructs>=10.0.0",
+    "rich>=13.0.0",
+    "demucs>=4.0.0",
+]
+
+[project.scripts]
+mediaconvert = "mediaconvert.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

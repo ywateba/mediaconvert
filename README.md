@@ -195,6 +195,59 @@ python -m mediaconvert.main --local --job-type video-to-video \
 
 ---
 
+## JSON Configuration File
+
+You can define your job parameters in a JSON file to automate repetitive tasks or store complex configurations.
+
+### Usage
+```bash
+python -m mediaconvert.main --config job.json
+```
+
+### Configuration Parameters
+The JSON file can contain any of the following keys:
+
+| Key | Type | Description |
+|---|---|---|
+| `job_type` | string | `video-to-video`, `video-to-audio`, or `audio-to-audio` |
+| `preset` | string | Preset name (e.g. `youtube-high`, `vocals`, `instrumental`) |
+| `input_folder` | string | Path to a folder of input files |
+| `input_filter` | string | Glob pattern (e.g. `*.mp4`, `**/clip_*.mov`) |
+| `input_files` | list | List of explicit absolute file paths |
+| `dest_folder` | string | Local destination folder for output files |
+| `watermark` | string | Path to a PNG image file for overlay |
+| `thumbnail` | boolean | Generate a thumbnail image alongside video outputs |
+| `transcribe` | boolean | Enable speech-to-text transcription |
+| `language` | string | Language code for transcription (e.g. `en`, `fr`, `es`) |
+| `local` | boolean | Run job locally with Docker if `true` |
+| `gpu` | boolean | Enable GPU acceleration for local jobs |
+| `whisper_model`| string | `tiny`, `base`, `small`, `medium`, `large` |
+| `output_settings`| object | Object containing encoding overrides |
+
+### Example `job.json`
+```json
+{
+    "job_type": "audio-to-audio",
+    "preset": "vocals",
+    "input_files": ["/home/user/Music/song.mp3"],
+    "dest_folder": "/home/user/Music/Output",
+    "transcribe": true,
+    "local": true,
+    "gpu": false,
+    "output_settings": {
+        "audio_codec": "MP3",
+        "bitrate": 192000
+    }
+}
+```
+
+### Rules & Precedence
+1. **CLI Overrides**: Command line arguments take precedence over JSON values. For example, if your JSON has `"local": true` but you run with `--local=false` on the CLI, the CLI flag wins.
+2. **Input Selection**: If `input_files` is provided in the JSON, it takes precedence over `input_folder` and `input_filter`.
+3. **Paths**: It is recommended to use **absolute paths** in the JSON file to ensure reliability across different working directories.
+
+---
+
 ## Job Types & Presets
 
 ### `video-to-video`

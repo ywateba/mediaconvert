@@ -1,0 +1,14 @@
+{
+    "python.analysis.extraPaths": [
+        "./src",
+        "./tests"
+    ],
+    "python.autoComplete.extraPaths": [
+        "./src",
+        "./tests"
+    ],
+    "terminal.integrated.env.linux": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+       
+    }
+}

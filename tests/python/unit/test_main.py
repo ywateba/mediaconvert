@@ -55,7 +55,11 @@ def test_main_interactive(mocker):
     mocker.patch('mediaconvert.main.run_local_pipeline')
     main()
     mock_interactive.assert_called_once()
-    mock_run.assert_called_once_with(job_type='test')
+    # Interactive config is merged into the base config dict; enhancement flags come from CLI args
+    _, kwargs = mock_run.call_args
+    assert kwargs['job_type'] == 'test'
+    assert kwargs['watermark'] is None
+    assert kwargs['transcribe'] is False
 
 
 def test_main_aws_pipeline(mocker):

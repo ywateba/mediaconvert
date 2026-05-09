@@ -2,12 +2,10 @@
   "Inputs": [
     {
       "FileInput": "",
-      "VideoSelector": {
-        "Rotate": "AUTO"
-      },
       "AudioSelectors": {
         "Audio Selector 1": {
-          "Tracks": [2]
+          "Tracks": [2],
+          "SelectorType": "TRACK"
         }
       }
     }
@@ -37,7 +35,7 @@
               "AudioNormalizationSettings": {
                 "Algorithm": "ITU_BS_1770_4",
                 "AlgorithmControl": "CORRECT_AUDIO",
-                "TargetLkfs": -16.0
+                "TargetLkfs": -20.0
               }
             }
           ],
