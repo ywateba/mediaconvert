@@ -1,0 +1,76 @@
+commit 3fe4ddb8f76d41960dfb2516f1902d8b0eb2a53c
+Author: ywateba <ywateba@gmail.com>
+Date:   Sat May 9 07:46:06 2026 +0200
+
+    tests
+
+diff --git a/README.md b/README.md
+index 6764406..1cc92af 100644
+--- a/README.md
++++ b/README.md
+@@ -177,3 +177,31 @@ You can override output settings from the template:
+ - Add more output setting overrides
+ - Add AWS authentication or environment-based configuration handling
+ - Add unit tests for template loading and input resolution
++
++## Local Processing with Docker
++
++For cost-free local processing of supported jobs, use the provided Dockerfile. It includes FFmpeg, SoX, and Demucs for video/audio processing.
++
++### Build the Docker Image
++
++```bash
++docker build -t mediaconvert-local .
++```
++
++### Run Local Jobs
++
++Mount input/output directories and run the container:
++
++```bash
++docker run --rm -v /path/to/input:/input -v /path/to/output:/output mediaconvert-local python3 main.py --local --job-type video-to-video --preset youtube-high --input-folder /input --dest-folder /output
++```
++
++Replace `/path/to/input` and `/path/to/output` with your actual directories. The `--local` flag enables local processing using FFmpeg/SoX/Demucs instead of AWS.
++
++### Supported Local Jobs
++
++- **video-to-video**: Basic transcoding with FFmpeg (presets: youtube-high, youtube-medium, youtube-low, facebook, instagram).
++- **video-to-audio**: Audio extraction (presets: all, left-channel, right-channel with FFmpeg; vocals, instrumental with Demucs).
++- **audio-to-audio**: Audio conversion (presets: all, left-channel, right-channel with SoX; vocals, instrumental with Demucs).
++
++Advanced presets like "vocals" and "instrumental" use Demucs for AI-based source separation.
+
+commit daf78dfe4638b75c2d9922cfbadaf651764ffa78
+Author: ywateba <ywateba@gmail.com>
+Date:   Sat May 9 05:18:17 2026 +0200
+
+    Bascic version
+
+diff --git a/cdk.out/MediaConvertStack.assets.json b/cdk.out/MediaConvertStack.assets.json
+new file mode 100644
+index 0000000..2d125fe
+--- /dev/null
++++ b/cdk.out/MediaConvertStack.assets.json
+@@ -0,0 +1,20 @@
++{
++  "version": "53.0.0",
++  "files": {
++    "f2bbad4f084c8a6fd35c56c397dda8a1fb4702e5a781dd8844b360a4104b059f": {
++      "displayName": "MediaConvertStack Template",
++      "source": {
++        "path": "MediaConvertStack.template.json",
++        "packaging": "file"
++      },
++      "destinations": {
++        "current_account-current_region-f7e87d11": {
++          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
++          "objectKey": "f2bbad4f084c8a6fd35c56c397dda8a1fb4702e5a781dd8844b360a4104b059f.json",
++          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
++        }
++      }
++    }
++  },
++  "dockerImages": {}
++}
+\ No newline at end of file

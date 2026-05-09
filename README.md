@@ -95,7 +95,7 @@ For `audio-to-audio` jobs, you can similarly select audio extraction presets:
 - `left-channel`: Extract left stereo channel only
 - `right-channel`: Extract right stereo channel only
 
-**Note**: For true vocal/instrumental separation, you may need pre-processing with external AI tools (like Lalal.ai) to create separate audio tracks, then use the `vocals` or `instrumental` presets to extract the desired track. Channel extraction only isolates left/right stereo channels and is not AI-driven separation.
+**Note**: When running jobs on AWS, channel extraction only isolates left/right stereo channels and is not AI-driven separation. However, when using the `--local` flag, the `vocals` and `instrumental` presets will leverage **Demucs** for true AI-based source separation natively on your machine!
 
 All presets use AAC audio and MP4 container by default, with normalization applied.
 ## Usage
@@ -177,3 +177,28 @@ You can override output settings from the template:
 - Add more output setting overrides
 - Add AWS authentication or environment-based configuration handling
 - Add unit tests for template loading and input resolution
+
+## Local Processing with Docker
+
+For cost-free local processing of supported jobs, you can bypass AWS MediaConvert entirely. We provide a Docker implementation that includes FFmpeg, SoX, and Demucs for video/audio processing and true AI source separation.
+
+### Build the Docker Image
+
+Before running local jobs, you must build the image once:
+```bash
+docker build -t mediaconvert-local .
+```
+
+### Run Local Jobs
+
+Simply add the `--local` flag to any standard command. The CLI will automatically spawn a Docker container and mount the necessary input and output directories:
+
+```bash
+python main.py --local --job-type video-to-video --preset youtube-high --input-folder /path/to/videos --dest-folder /path/to/output
+```
+
+### Supported Local Jobs
+
+- **video-to-video**: Basic transcoding with FFmpeg (presets: youtube-high, youtube-medium, youtube-low, facebook, instagram).
+- **video-to-audio**: Audio extraction (presets: all, left-channel, right-channel with FFmpeg; vocals, instrumental with Demucs).
+- **audio-to-audio**: Audio conversion (presets: all, left-channel, right-channel with SoX; vocals, instrumental with Demucs).

@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from settings import TEMPLATES_DIR, JOB_TYPES, PRESETS
+from mediaconvert.settings import TEMPLATES_DIR, JOB_TYPES, PRESETS
 
 
 def load_job_template(job_type: str, preset: str | None = None) -> dict:

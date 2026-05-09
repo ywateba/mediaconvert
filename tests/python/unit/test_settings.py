@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from settings import (
+from mediaconvert.settings import (
     PROFILE_NAME,
     REGION,
     ROLE_ARN,

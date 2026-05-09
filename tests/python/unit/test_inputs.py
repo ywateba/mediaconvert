@@ -1,14 +1,14 @@
 import pytest
 from pathlib import Path
 from unittest.mock import patch
-from inputs import (
+from mediaconvert.inputs import (
     ask_choice,
     ask_text,
     interactive_job_config,
     resolve_input_files,
     get_upload_key,
 )
-from settings import JOB_TYPES, PRESETS
+from mediaconvert.settings import JOB_TYPES, PRESETS
 
 def test_ask_choice_valid_input(mocker):
     mocker.patch('builtins.input', return_value='Option 2')
@@ -72,7 +72,7 @@ def test_resolve_input_files_explicit_success(mocker):
     mock_path1.exists.return_value = True
     mock_path1.is_file.return_value = True
     
-    mocker.patch('inputs.Path', return_value=mock_path1)
+    mocker.patch('mediaconvert.inputs.Path', return_value=mock_path1)
     
     result = resolve_input_files(None, '', ['file1.mp4'])
     assert len(result) == 1
@@ -82,7 +82,7 @@ def test_resolve_input_files_explicit_missing(mocker):
     mock_path1 = mocker.MagicMock()
     mock_path1.exists.return_value = False
     
-    mocker.patch('inputs.Path', return_value=mock_path1)
+    mocker.patch('mediaconvert.inputs.Path', return_value=mock_path1)
     
     with pytest.raises(FileNotFoundError, match="not found"):
         resolve_input_files(None, '', ['file1.mp4'])
@@ -97,7 +97,7 @@ def test_resolve_input_files_folder_success(mocker):
     
     mock_folder.glob.return_value = [mock_file]
     
-    mocker.patch('inputs.Path', return_value=mock_folder)
+    mocker.patch('mediaconvert.inputs.Path', return_value=mock_folder)
     
     result = resolve_input_files('/test/folder', '*.mp4', None)
     assert len(result) == 1
@@ -107,7 +107,7 @@ def test_resolve_input_files_folder_missing(mocker):
     mock_folder = mocker.MagicMock()
     mock_folder.exists.return_value = False
     
-    mocker.patch('inputs.Path', return_value=mock_folder)
+    mocker.patch('mediaconvert.inputs.Path', return_value=mock_folder)
     
     with pytest.raises(FileNotFoundError, match="does not exist"):
         resolve_input_files('/test/folder', '*.mp4', None)

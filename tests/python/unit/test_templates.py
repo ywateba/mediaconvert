@@ -1,13 +1,13 @@
 import pytest
 import json
-from templates import (
+from mediaconvert.templates import (
     load_job_template,
     apply_output_settings,
     set_job_input_and_destination,
     list_templates,
     list_presets,
 )
-from settings import JOB_TYPES
+from mediaconvert.settings import JOB_TYPES
 
 def test_load_job_template_invalid_type():
     with pytest.raises(ValueError, match="Invalid job type"):
@@ -21,7 +21,7 @@ def test_load_job_template_missing_file(mocker):
     mock_dir = mocker.MagicMock()
     mock_dir.glob.return_value = []
     mock_dir.__truediv__.return_value = mocker.MagicMock(exists=lambda: False)
-    mocker.patch('templates.TEMPLATES_DIR', new=mock_dir)
+    mocker.patch('mediaconvert.templates.TEMPLATES_DIR', new=mock_dir)
     
     with pytest.raises(FileNotFoundError, match="not found"):
         load_job_template(JOB_TYPES[0])
@@ -36,8 +36,8 @@ def test_load_job_template_success(mocker):
     mock_path.open.return_value = mock_file
     
     mock_dir.__truediv__.return_value = mock_path
-    mocker.patch('templates.TEMPLATES_DIR', new=mock_dir)
-    mocker.patch('templates.json.load', return_value={"test": "data"})
+    mocker.patch('mediaconvert.templates.TEMPLATES_DIR', new=mock_dir)
+    mocker.patch('mediaconvert.templates.json.load', return_value={"test": "data"})
     
     result = load_job_template(JOB_TYPES[0])
     assert result == {"test": "data"}
@@ -95,7 +95,7 @@ def test_list_templates(mocker):
     mock_path2.stem = "template2"
     
     mock_dir.glob.return_value = [mock_path2, mock_path1]
-    mocker.patch('templates.TEMPLATES_DIR', new=mock_dir)
+    mocker.patch('mediaconvert.templates.TEMPLATES_DIR', new=mock_dir)
     
     assert list_templates() == ["template1", "template2"]
 

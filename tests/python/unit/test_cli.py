@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
-from cli import parse_args, print_templates, print_presets
-from settings import DEFAULT_JOB_TYPE, JOB_TYPES
+from mediaconvert.cli import parse_args, print_templates, print_presets
+from mediaconvert.settings import DEFAULT_JOB_TYPE, JOB_TYPES
 
 def test_parse_args_defaults():
     with patch('sys.argv', ['main.py']):
@@ -25,7 +25,7 @@ def test_parse_args_custom():
         assert args.interactive is True
 
 def test_print_templates(capsys, mocker):
-    mocker.patch('cli.list_templates', return_value=['template1', 'template2'])
+    mocker.patch('mediaconvert.cli.list_templates', return_value=['template1', 'template2'])
     print_templates()
     captured = capsys.readouterr()
     assert "Available templates:" in captured.out
@@ -37,7 +37,7 @@ def test_print_presets(capsys, mocker):
         JOB_TYPES[0]: ['preset1'],
         JOB_TYPES[1]: ['preset2']
     }
-    mocker.patch('cli.list_presets', return_value=mock_presets)
+    mocker.patch('mediaconvert.cli.list_presets', return_value=mock_presets)
     
     print_presets()
     captured = capsys.readouterr()

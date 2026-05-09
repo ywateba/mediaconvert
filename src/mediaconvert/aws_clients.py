@@ -1,4 +1,4 @@
-from settings import PROFILE_NAME, REGION
+from mediaconvert.settings import PROFILE_NAME, REGION
 import boto3
 
 

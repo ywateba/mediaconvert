@@ -1,7 +1,7 @@
 import pytest
 import aws_cdk as cdk
 from aws_cdk.assertions import Template
-from app import MediaConvertInfraStack
+from mediaconvert.app import MediaConvertInfraStack
 
 def test_mediaconvert_infra_stack():
     app = cdk.App()

@@ -1,6 +1,6 @@
 import argparse
-from settings import DEFAULT_JOB_TYPE, JOB_CATEGORIES, JOB_TYPES
-from templates import list_templates, list_presets
+from mediaconvert.settings import DEFAULT_JOB_TYPE, JOB_CATEGORIES, JOB_TYPES
+from mediaconvert.templates import list_templates, list_presets
 
 
 def parse_args():
@@ -15,7 +15,17 @@ def parse_args():
     parser.add_argument('--output-video-codec', help='Output video codec (e.g. H_264, H_265)')
     parser.add_argument('--output-audio-codec', help='Output audio codec (e.g. AAC, MP3)')
     parser.add_argument('--output-bitrate', type=int, help='Output bitrate in bits per second')
-    parser.add_argument('--interactive', action='store_true', help='Run an interactive job creation wizard')
+
+    # Execution mode flags
+    parser.add_argument('--interactive', action='store_true', help='Run the interactive wizard')
+    parser.add_argument('--local', action='store_true', help='Run the job locally using Docker instead of AWS MediaConvert')
+    parser.add_argument('--gpu', action='store_true', help='Enable GPU acceleration for local Docker jobs (requires NVIDIA Docker runtime)')
+
+    # Optional enhancement flags
+    parser.add_argument('--watermark', help='Path to a watermark image file (PNG) to overlay on video outputs (optional)')
+    parser.add_argument('--thumbnail', action='store_true', help='Generate a thumbnail image for video outputs')
+
+    # Informational flags
     parser.add_argument('--list-templates', action='store_true', help='List available templates and exit')
     parser.add_argument('--list-presets', action='store_true', help='List available presets grouped by job type and exit')
     return parser.parse_args()

@@ -1,5 +1,5 @@
 from pathlib import Path
-from settings import (
+from mediaconvert.settings import (
     DEFAULT_DEST_FOLDER,
     DEFAULT_FILTERS,
     DEFAULT_JOB_TYPE,

@@ -1,9 +1,9 @@
 import pytest
-from aws_clients import create_aws_clients
+from mediaconvert.aws_clients import create_aws_clients
 
 def test_create_aws_clients_success(mocker):
     # Mock boto3.Session
-    mock_session_cls = mocker.patch('aws_clients.boto3.Session')
+    mock_session_cls = mocker.patch('mediaconvert.aws_clients.boto3.Session')
     mock_session_instance = mock_session_cls.return_value
     
     # Mock resources and clients
@@ -45,7 +45,7 @@ def test_create_aws_clients_success(mocker):
 
 def test_create_aws_clients_fallback_on_error(mocker):
     # Test fallback to initial client if describe_endpoints fails
-    mock_session_cls = mocker.patch('aws_clients.boto3.Session')
+    mock_session_cls = mocker.patch('mediaconvert.aws_clients.boto3.Session')
     mock_session_instance = mock_session_cls.return_value
     
     mock_s3_resource = mocker.MagicMock()
