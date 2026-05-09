@@ -1,0 +1,20 @@
+{
+  "version": "53.0.0",
+  "files": {
+    "f2bbad4f084c8a6fd35c56c397dda8a1fb4702e5a781dd8844b360a4104b059f": {
+      "displayName": "MediaConvertStack Template",
+      "source": {
+        "path": "MediaConvertStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-f7e87d11": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f2bbad4f084c8a6fd35c56c397dda8a1fb4702e5a781dd8844b360a4104b059f.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
