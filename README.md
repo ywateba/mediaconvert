@@ -41,7 +41,10 @@ Edit `main.py` to set the following values:
 
 ## Job Types and Templates
 
-Job settings are read from JSON files in the `templates/` folder based on the job type and optional preset:
+Job settings are read from JSON files in the `templates/` folder based on the job type and optional preset.
+
+### Conversion jobs
+These jobs transform input formats without extracting a separate component.
 
 - `video-to-video.json` - convert video to different video format/codec (default)
 - `video-to-video-youtube-high.json` - YouTube high quality (1080p, high bitrate)
@@ -49,8 +52,21 @@ Job settings are read from JSON files in the `templates/` folder based on the jo
 - `video-to-video-youtube-low.json` - YouTube low quality (480p, lower bitrate)
 - `video-to-video-facebook.json` - Facebook optimized (720p, MP4)
 - `video-to-video-instagram.json` - Instagram optimized (1080x1080 square, MP4)
-- `video-to-audio.json` - extract audio track from video
-- `audio-to-audio.json` - convert audio to different format/codec
+- `audio-to-audio.json` - convert audio to different audio format/codec (default)
+
+### Extraction jobs
+These jobs extract or isolate audio/video components.
+
+- `video-to-audio-all.json` - extract all audio from video (default)
+- `video-to-audio-vocals.json` - extract vocals track from video (assumes track 1)
+- `video-to-audio-instrumental.json` - extract instrumental track from video (assumes track 2)
+- `video-to-audio-left-channel.json` - extract left audio channel only from video
+- `video-to-audio-right-channel.json` - extract right audio channel only from video
+- `audio-to-audio-all.json` - preserve the full audio input
+- `audio-to-audio-vocals.json` - extract vocals from audio (assumes track 1)
+- `audio-to-audio-instrumental.json` - extract instrumental from audio (assumes track 2)
+- `audio-to-audio-left-channel.json` - extract left audio channel only from audio
+- `audio-to-audio-right-channel.json` - extract right audio channel only from audio
 
 ## Presets
 
@@ -62,26 +78,53 @@ For `video-to-video` jobs, you can use presets optimized for specific platforms:
 - `facebook`: 720p, optimized for Facebook sharing
 - `instagram`: 1080x1080 square format, optimized for Instagram
 
-All presets use MP4 container with H.264 video codec and AAC audio with appropriate normalization.
+For `video-to-audio` jobs, you can extract specific audio components:
 
+- `all`: Extract complete audio track (default)
+- `vocals`: Extract vocals (assumes vocals are on audio track 1)
+- `instrumental`: Extract instrumental (assumes instrumental is on audio track 2)
+- `left-channel`: Extract left stereo channel only
+- `right-channel`: Extract right stereo channel only
+
+For `audio-to-audio` jobs, you can similarly select audio extraction presets:
+
+- `all`: Preserve the full audio input
+- `vocals`: Extract vocals from track 1
+- `instrumental`: Extract instrumental from track 2
+- `left-channel`: Extract left stereo channel only
+- `right-channel`: Extract right stereo channel only
+
+**Note**: For true vocal/instrumental separation, you may need pre-processing with external AI tools (like Lalal.ai) to create separate audio tracks, then use the `vocals` or `instrumental` presets to extract the desired track. Channel extraction only isolates left/right stereo channels and is not AI-driven separation.
+
+All presets use AAC audio and MP4 container by default, with normalization applied.
 ## Usage
 
 ```bash
 python main.py --job-type video-to-video --preset youtube-high --input-folder /path/to/videos
 ```
 
-### List available templates
+### List available templates and presets
 
 ```bash
 python main.py --list-templates
+python main.py --list-presets
 ```
 
-### Use presets for platform optimization
+### Extract specific audio components
 
 ```bash
-python main.py --job-type video-to-video --preset youtube-high --input-folder /videos
-python main.py --job-type video-to-video --preset facebook --input-files video.mov
-python main.py --job-type video-to-video --preset instagram --input-folder /videos
+python main.py --job-type video-to-audio --preset vocals --input-files song.mp4
+python main.py --job-type video-to-audio --preset instrumental --input-files song.mp4
+python main.py --job-type video-to-audio --preset left-channel --input-files song.mp4
+```
+
+### Audio-to-audio presets
+
+```bash
+python main.py --job-type audio-to-audio --preset all --input-files song.mp3
+python main.py --job-type audio-to-audio --preset vocals --input-files song.mp3
+python main.py --job-type audio-to-audio --preset instrumental --input-files song.mp3
+python main.py --job-type audio-to-audio --preset right-channel --input-files song.mp3
 ```
 
 ### Specify output settings

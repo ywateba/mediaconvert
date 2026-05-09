@@ -25,6 +25,13 @@ DEFAULT_FILTERS = {
 }
 PRESETS = {
     'video-to-video': ['youtube-high', 'youtube-medium', 'youtube-low', 'facebook', 'instagram'],
+    'video-to-audio': ['all', 'vocals', 'instrumental', 'left-channel', 'right-channel'],
+    'audio-to-audio': ['all', 'vocals', 'instrumental', 'left-channel', 'right-channel'],
+}
+
+JOB_CATEGORIES = {
+    'conversion': ['video-to-video', 'audio-to-audio'],
+    'extraction': ['video-to-audio', 'audio-to-audio'],
 }
 
 session = boto3.Session(profile_name=PROFILE_NAME)
@@ -118,6 +125,10 @@ def set_job_input_and_destination(settings: dict, file_input: str, destination: 
 
 def list_templates() -> list[str]:
     return sorted(p.stem for p in TEMPLATES_DIR.glob('*.json'))
+
+
+def list_presets() -> dict[str, list[str]]:
+    return {job_type: PRESETS.get(job_type, []) for job_type in JOB_TYPES}
 
 
 def resolve_input_files(
@@ -241,7 +252,19 @@ if __name__ == '__main__':
     parser.add_argument('--output-audio-codec', help='Output audio codec (e.g., AAC, MP3)')
     parser.add_argument('--output-bitrate', type=int, help='Output bitrate in bits per second')
     parser.add_argument('--list-templates', action='store_true', help='List available templates and exit')
+    parser.add_argument('--list-presets', action='store_true', help='List available presets grouped by job type and exit')
     args = parser.parse_args()
+
+    if args.list_presets:
+        presets = list_presets()
+        print('Available presets by job type:')
+        for job_type in JOB_TYPES:
+            category_names = [cat for cat, types in JOB_CATEGORIES.items() if job_type in types]
+            category_label = f" ({', '.join(category_names)})" if category_names else ''
+            print(f'  {job_type}{category_label}:')
+            for preset in presets.get(job_type, []):
+                print(f'    - {preset}')
+        raise SystemExit(0)
 
     if args.list_templates:
         available = list_templates()
