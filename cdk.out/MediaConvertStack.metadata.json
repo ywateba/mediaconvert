@@ -3,11 +3,11 @@
     {
       "type": "aws:cdk:creationStack",
       "data": [
-        "Kernel._Kernel_create (/tmp/tmp00jo7avb/lib/program.js:1:61273)",
-        "Kernel.create (/tmp/tmp00jo7avb/lib/program.js:1:52004)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "Kernel._Kernel_create (/tmp/tmpt9nkwofu/lib/program.js:1:61273)",
+        "Kernel.create (/tmp/tmpt9nkwofu/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
@@ -21,12 +21,12 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...App.synth in aws-cdk-lib...",
-        "/tmp/tmp00jo7avb/lib/program.js:1:543 (/tmp/tmp00jo7avb/lib/program.js:1:5434)",
-        "Kernel._Kernel_ensureSync (/tmp/tmp00jo7avb/lib/program.js:1:69992)",
-        "Kernel.invoke (/tmp/tmp00jo7avb/lib/program.js:1:54294)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "/tmp/tmpt9nkwofu/lib/program.js:1:543 (/tmp/tmpt9nkwofu/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/tmp/tmpt9nkwofu/lib/program.js:1:69992)",
+        "Kernel.invoke (/tmp/tmpt9nkwofu/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
@@ -40,12 +40,12 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...App.synth in aws-cdk-lib...",
-        "/tmp/tmp00jo7avb/lib/program.js:1:543 (/tmp/tmp00jo7avb/lib/program.js:1:5434)",
-        "Kernel._Kernel_ensureSync (/tmp/tmp00jo7avb/lib/program.js:1:69992)",
-        "Kernel.invoke (/tmp/tmp00jo7avb/lib/program.js:1:54294)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "/tmp/tmpt9nkwofu/lib/program.js:1:543 (/tmp/tmpt9nkwofu/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/tmp/tmpt9nkwofu/lib/program.js:1:69992)",
+        "Kernel.invoke (/tmp/tmpt9nkwofu/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
@@ -59,11 +59,11 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...new Role2 in aws-cdk-lib...",
-        "Kernel._Kernel_create (/tmp/tmp00jo7avb/lib/program.js:1:61273)",
-        "Kernel.create (/tmp/tmp00jo7avb/lib/program.js:1:52004)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "Kernel._Kernel_create (/tmp/tmpt9nkwofu/lib/program.js:1:61273)",
+        "Kernel.create (/tmp/tmpt9nkwofu/lib/program.js:1:52004)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
@@ -77,12 +77,12 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...App.synth in aws-cdk-lib...",
-        "/tmp/tmp00jo7avb/lib/program.js:1:543 (/tmp/tmp00jo7avb/lib/program.js:1:5434)",
-        "Kernel._Kernel_ensureSync (/tmp/tmp00jo7avb/lib/program.js:1:69992)",
-        "Kernel.invoke (/tmp/tmp00jo7avb/lib/program.js:1:54294)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "/tmp/tmpt9nkwofu/lib/program.js:1:543 (/tmp/tmpt9nkwofu/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/tmp/tmpt9nkwofu/lib/program.js:1:69992)",
+        "Kernel.invoke (/tmp/tmpt9nkwofu/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
@@ -96,12 +96,12 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...App.synth in aws-cdk-lib...",
-        "/tmp/tmp00jo7avb/lib/program.js:1:543 (/tmp/tmp00jo7avb/lib/program.js:1:5434)",
-        "Kernel._Kernel_ensureSync (/tmp/tmp00jo7avb/lib/program.js:1:69992)",
-        "Kernel.invoke (/tmp/tmp00jo7avb/lib/program.js:1:54294)",
-        "KernelHost.processRequest (/tmp/tmp00jo7avb/lib/program.js:1:212888)",
-        "KernelHost.run (/tmp/tmp00jo7avb/lib/program.js:1:211943)",
-        "Immediate._onImmediate (/tmp/tmp00jo7avb/lib/program.js:1:211987)",
+        "/tmp/tmpt9nkwofu/lib/program.js:1:543 (/tmp/tmpt9nkwofu/lib/program.js:1:5434)",
+        "Kernel._Kernel_ensureSync (/tmp/tmpt9nkwofu/lib/program.js:1:69992)",
+        "Kernel.invoke (/tmp/tmpt9nkwofu/lib/program.js:1:54294)",
+        "KernelHost.processRequest (/tmp/tmpt9nkwofu/lib/program.js:1:212888)",
+        "KernelHost.run (/tmp/tmpt9nkwofu/lib/program.js:1:211943)",
+        "Immediate._onImmediate (/tmp/tmpt9nkwofu/lib/program.js:1:211987)",
         "...node internals..."
       ]
     }
