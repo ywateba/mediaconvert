@@ -33,6 +33,8 @@ def main():
         "local": args.local,
         "gpu": args.gpu,
         "whisper_model": args.whisper_model,
+        "transcriber": args.transcriber,
+        "mms_model": args.mms_model,
         "output_settings": None,
     }
 
@@ -71,6 +73,8 @@ def main():
     language = config.get("language", "en")
     use_gpu = config.get("gpu", False)
     whisper_model = config.get("whisper_model", "base")
+    transcriber = config.get("transcriber", "whisper")
+    mms_model = config.get("mms_model", "facebook/mms-1b-all")
     is_local = config.get("local", False)
 
     # Pipeline keys to pass as **kwargs (excluding the ones handled above)
@@ -86,6 +90,8 @@ def main():
             transcribe=transcribe,
             language=language,
             whisper_model=whisper_model,
+            transcriber=transcriber,
+            mms_model=mms_model,
         )
     else:
         run_ad_hoc_pipeline(

@@ -1,10 +1,10 @@
 {
     "job_type": "audio-to-audio",
     "preset": "vocals",
-    "input_folder": "/home/arywatt/Videos/media/job/input",
+    "input_folder": "C:\\Users\\YAI14\\Music\\job\\input",
     "input_filter": "*.mp3",
-    "dest_folder": "/home/arywatt/Videos/media/job/output",
+    "dest_folder": "C:\\Users\\YAI14\\Music\\job\\output",
     "transcribe": true,
     "local": true,
-    "gpu": false
+    "gpu": true
 }

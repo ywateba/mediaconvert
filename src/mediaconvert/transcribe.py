@@ -49,35 +49,66 @@ def get_whisper_command_gpu(audio_filename: str, language: str = "en", model: st
     return cmd
 
 
+def get_mms_command(audio_filename: str, language: str = "eng", model: str = "facebook/mms-1b-all") -> list[str]:
+    in_name = f"/output/{audio_filename}"
+    return [
+        "python", "/src/mediaconvert/mms_transcribe.py",
+        in_name,
+        "--language", language,
+        "--model", model,
+        "--output_dir", "/output"
+    ]
+
+
 def run_local_transcription(
     audio_filenames: list[str],
     abs_output_dir: str,
     use_gpu: bool = False,
     language: str = "en",
     model: str = "base",
+    mms_model: str = "facebook/mms-1b-all",
     docker_image: str = "mediaconvert-local",
+    transcriber: str = "whisper",
 ) -> None:
     """
-    Run Whisper inside Docker for each audio file in audio_filenames.
+    Run Whisper or MMS inside Docker for each audio file in audio_filenames.
     Mounts abs_output_dir as /output (read-write).
     """
+    # Get absolute path to src directory to mount for MMS
+    src_dir = str(Path(__file__).parent.parent.absolute())
+    
     for audio_filename in audio_filenames:
-        console.print(f"  [cyan]Transcribing[/cyan] [bold]{audio_filename}[/bold]...")
-        cmd_fn = get_whisper_command_gpu if use_gpu else get_whisper_command
-        whisper_cmd = cmd_fn(audio_filename, language, model)
+        console.print(f"  [cyan]Transcribing[/cyan] [bold]{audio_filename}[/bold] using {transcriber.upper()}...")
+        
+        if transcriber == "mms":
+            transcription_cmd = get_mms_command(audio_filename, language, mms_model)
+        else:
+            cmd_fn = get_whisper_command_gpu if use_gpu else get_whisper_command
+            transcription_cmd = cmd_fn(audio_filename, language, model)
 
         docker_cmd = ["docker", "run", "--rm"]
         if use_gpu:
             docker_cmd += ["--gpus", "all"]
+            
         docker_cmd += [
             "-v", f"{abs_output_dir}:/output",
-            docker_image,
-        ] + whisper_cmd
+        ]
+        
+        # If MMS, mount the src folder and HF cache
+        if transcriber == "mms":
+            hf_cache = str(Path.home() / ".cache" / "huggingface")
+            os.makedirs(hf_cache, exist_ok=True)
+            docker_cmd += [
+                "-v", f"{src_dir}:/src:ro",
+                "-v", f"{hf_cache}:/root/.cache/huggingface"
+            ]
+            
+        docker_cmd += [docker_image] + transcription_cmd
 
         try:
             subprocess.run(docker_cmd, check=True, capture_output=True)
             stem = Path(audio_filename).stem
-            console.print(f"  [green]✓ Transcript saved:[/green] {stem}.txt / {stem}.srt")
+            console.print(f"  [green]✓ Transcript saved:[/green] {stem}.txt")
         except subprocess.CalledProcessError as e:
             console.print(f"  [red]✗ Transcription failed for {audio_filename}:[/red] {e.stderr.decode(errors='replace')}")
 

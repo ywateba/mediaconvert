@@ -29,6 +29,10 @@ def parse_args():
     parser.add_argument('--language', default='en', help='Language code for transcription (e.g. en, fr, es). Default: en')
     parser.add_argument('--whisper-model', default='base', dest='whisper_model',
                         help='Whisper model size for local transcription: tiny, base, small, medium, large. Default: base')
+    parser.add_argument('--transcriber', default='whisper', choices=['whisper', 'mms'],
+                        help='Transcription engine to use: whisper or mms. Default: whisper')
+    parser.add_argument('--mms-model', default='facebook/mms-1b-all', dest='mms_model',
+                        help='MMS model ID for local transcription (e.g. facebook/mms-1b-all). Default: facebook/mms-1b-all')
 
     # Informational flags
     parser.add_argument('--list-templates', action='store_true', help='List available templates and exit')

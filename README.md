@@ -14,7 +14,7 @@ A CLI tool for transcoding media files using either **AWS MediaConvert** (cloud)
 | Parallel processing | ✅ (per-file jobs) | ✅ (ThreadPool) |
 | Watermark overlay | ✅ (Image Inserter) | ✅ (FFmpeg overlay) |
 | Thumbnail generation | ✅ (Frame Capture) | ✅ (FFmpeg) |
-| Speech-to-text transcription | ✅ (AWS Transcribe) | ✅ (OpenAI Whisper) |
+| Speech-to-text transcription | ✅ (AWS Transcribe) | ✅ (Whisper / Meta MMS) |
 | GPU acceleration | ❌ | ✅ (NVIDIA Docker) |
 | Rich progress UI | ✅ | ✅ |
 
@@ -28,6 +28,7 @@ mediaconvert/
 │   └── mediaconvert/          # Core Python package
 │       ├── main.py            # Entry point
 │       ├── cli.py             # Argument parsing
+│       ├── mms_transcribe.py  # MMS Inference script
 │       ├── pipeline.py        # AWS MediaConvert pipeline
 │       ├── local_jobs.py      # Local Docker pipeline
 │       ├── inputs.py          # File resolution & interactive wizard
@@ -148,11 +149,19 @@ python -m mediaconvert.main --interactive
 Local mode bypasses AWS entirely, using FFmpeg, SoX, and Demucs running inside a Docker container. All input/output directories are mounted as volumes — no files leave your machine.
 
 ### Step 1: Build the Docker image (once)
+Choose the version that matches your hardware:
+
+**For CPU-only (smaller image):**
 ```bash
-docker build -t mediaconvert-local .
+docker build -t mediaconvert-local -f dockerfile.cpu .
 ```
 
-> **GPU builds**: The Dockerfile uses a PyTorch CUDA base image. If you don't have an NVIDIA GPU, the image still works in CPU mode.
+**For GPU (NVIDIA required):**
+```bash
+docker build -t mediaconvert-local -f dockerfile.gpu .
+```
+
+> **Note**: Both images support Whisper and MMS. The GPU version is significantly faster for transcription and AI separation.
 
 ### Step 2: Run local jobs with `--local`
 ```bash
@@ -218,10 +227,12 @@ The JSON file can contain any of the following keys:
 | `watermark` | string | Path to a PNG image file for overlay |
 | `thumbnail` | boolean | Generate a thumbnail image alongside video outputs |
 | `transcribe` | boolean | Enable speech-to-text transcription |
-| `language` | string | Language code for transcription (e.g. `en`, `fr`, `es`) |
+| `transcriber`| string | Transcription engine (`whisper` or `mms`). Default is `whisper` |
+| `language` | string | Language code for transcription (e.g. `en`, `fr`, `ewe`) |
 | `local` | boolean | Run job locally with Docker if `true` |
 | `gpu` | boolean | Enable GPU acceleration for local jobs |
 | `whisper_model`| string | `tiny`, `base`, `small`, `medium`, `large` |
+| `mms_model`| string | HuggingFace MMS model ID (e.g. `facebook/mms-1b-all`) |
 | `output_settings`| object | Object containing encoding overrides |
 
 ### Example `job.json`
@@ -308,6 +319,8 @@ usage: main.py [-h]
                [--transcribe]
                [--language LANGUAGE]
                [--whisper-model {tiny,base,small,medium,large}]
+               [--transcriber {whisper,mms}]
+               [--mms-model MMS_MODEL]
                [--list-templates]
                [--list-presets]
 ```
@@ -330,8 +343,10 @@ usage: main.py [-h]
 | `--watermark` | Path to a PNG image to overlay on video outputs (optional) |
 | `--thumbnail` | Generate a thumbnail image alongside video outputs |
 | `--transcribe` | Transcribe audio output to text after job completes |
-| `--language` | Language code for transcription (e.g. `en`, `fr`, `es`). Default: `en` |
+| `--transcriber` | Transcription engine to use (`whisper` or `mms`). Default: `whisper` |
+| `--language` | Language code for transcription (e.g. `en`, `fr`, `ewe`). Default: `en` |
 | `--whisper-model` | Whisper model size: `tiny`, `base`, `small`, `medium`, `large`. Default: `base` |
+| `--mms-model` | MMS model ID for local transcription. Default: `facebook/mms-1b-all` |
 | `--list-templates` | Print available templates and exit |
 | `--list-presets` | Print available presets by job type and exit |
 
@@ -370,6 +385,18 @@ Produces alongside the audio:
 | `small` | ~2 GB | Balanced |
 | `medium` | ~5 GB | Accurate |
 | `large` | ~10 GB | Most accurate |
+
+### Local (MMS inside Docker)
+For languages unsupported or poorly supported by Whisper (like Ewe, Yoruba, Igbo, and other African languages), you can use Meta's Massively Multilingual Speech (MMS) models via HuggingFace pipelines.
+
+```bash
+# Transcribe Yoruba using the default mms-1b-all model
+python -m mediaconvert.main --local --job-type audio-to-audio --preset all \
+  --input-files song.mp3 --dest-folder /output \
+  --transcribe --transcriber mms --language yor
+```
+
+By default, this will download and use `facebook/mms-1b-all` (approx. 4GB) into your local HuggingFace cache folder upon first run. You can specify a different MMS model using `--mms-model`.
 
 ### AWS (Amazon Transcribe)
 When running in AWS mode, the output audio is automatically re-uploaded to a temporary S3 bucket and submitted to Amazon Transcribe. The resulting transcript is downloaded to `--dest-folder`.

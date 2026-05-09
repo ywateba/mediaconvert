@@ -135,6 +135,8 @@ def _process_file(
     transcribe: bool = False,
     language: str = "en",
     whisper_model: str = "base",
+    transcriber: str = "whisper",
+    mms_model: str = "facebook/mms-1b-all",
 ) -> None:
     """Process a single file — run the main command, optional thumbnail, optional transcription."""
     filename = file_path.name
@@ -183,6 +185,8 @@ def _process_file(
             use_gpu=use_gpu,
             language=language,
             model=whisper_model,
+            mms_model=mms_model,
+            transcriber=transcriber,
         )
 
 
@@ -200,6 +204,8 @@ def run_local_pipeline(
     transcribe: bool = False,
     language: str = "en",
     whisper_model: str = "base",
+    transcriber: str = "whisper",
+    mms_model: str = "facebook/mms-1b-all",
 ) -> None:
     if not dest_folder:
         raise ValueError("dest_folder must be provided for local jobs.")
@@ -233,7 +239,7 @@ def run_local_pipeline(
                     _process_file,
                     fp, job_type, preset, abs_dest, output_settings,
                     use_gpu, watermark, generate_thumbnail, progress,
-                    transcribe, language, whisper_model,
+                    transcribe, language, whisper_model, transcriber, mms_model,
                 ): fp
                 for fp in files
             }

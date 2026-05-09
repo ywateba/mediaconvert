@@ -1,0 +1,17 @@
+FROM pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime
+
+# 1. Add --no-install-recommends to keep apt dependencies lean
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    sox \
+    libsox-fmt-all \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Install torchaudio explicitly matching the torch version first, 
+# to prevent whisper/demucs from triggering a completely new PyTorch download.
+RUN pip install --no-cache-dir torchaudio==2.1.0 --index-url https://download.pytorch.org/whl/cu118 \
+    && pip install --no-cache-dir demucs openai-whisper transformers librosa soundfile
+
+WORKDIR /workdir
+
+CMD ["bash"]
