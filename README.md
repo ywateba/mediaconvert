@@ -14,6 +14,7 @@ A CLI tool for transcoding media files using either **AWS MediaConvert** (cloud)
 | Parallel processing | ✅ (per-file jobs) | ✅ (ThreadPool) |
 | Watermark overlay | ✅ (Image Inserter) | ✅ (FFmpeg overlay) |
 | Thumbnail generation | ✅ (Frame Capture) | ✅ (FFmpeg) |
+| Speech-to-text transcription | ✅ (AWS Transcribe) | ✅ (OpenAI Whisper) |
 | GPU acceleration | ❌ | ✅ (NVIDIA Docker) |
 | Rich progress UI | ✅ | ✅ |
 
@@ -251,6 +252,9 @@ usage: main.py [-h]
                [--gpu]
                [--watermark WATERMARK]
                [--thumbnail]
+               [--transcribe]
+               [--language LANGUAGE]
+               [--whisper-model {tiny,base,small,medium,large}]
                [--list-templates]
                [--list-presets]
 ```
@@ -272,8 +276,58 @@ usage: main.py [-h]
 | `--gpu` | Enable GPU acceleration (local mode, requires NVIDIA Docker) |
 | `--watermark` | Path to a PNG image to overlay on video outputs (optional) |
 | `--thumbnail` | Generate a thumbnail image alongside video outputs |
+| `--transcribe` | Transcribe audio output to text after job completes |
+| `--language` | Language code for transcription (e.g. `en`, `fr`, `es`). Default: `en` |
+| `--whisper-model` | Whisper model size: `tiny`, `base`, `small`, `medium`, `large`. Default: `base` |
 | `--list-templates` | Print available templates and exit |
 | `--list-presets` | Print available presets by job type and exit |
+
+---
+
+## Transcription (Speech-to-Text)
+
+Add `--transcribe` to any audio job to automatically convert the output audio to text. Works with both AWS and Local modes.
+
+### Local (Whisper inside Docker)
+Whisper runs entirely within the Docker container — no API keys required, works offline.
+
+```bash
+# Separate vocals from a video, then transcribe
+python -m mediaconvert.main --local --job-type video-to-audio --preset vocals \
+  --input-files interview.mp4 --dest-folder /output \
+  --transcribe --language en
+
+# Transcribe a whole audio track in French with a higher-quality model
+python -m mediaconvert.main --local --job-type audio-to-audio --preset all \
+  --input-files speech.mp3 --dest-folder /output \
+  --transcribe --language fr --whisper-model medium
+```
+
+Produces alongside the audio:
+- `interview.txt` — plain text transcript
+- `interview.srt` — subtitle file
+- `interview.vtt` — WebVTT subtitle file
+
+**Whisper model sizes** (accuracy vs speed trade-off):
+
+| Model | VRAM | Relative Speed |
+|---|---|---|
+| `tiny` | ~1 GB | Fastest |
+| `base` | ~1 GB | Fast (default) |
+| `small` | ~2 GB | Balanced |
+| `medium` | ~5 GB | Accurate |
+| `large` | ~10 GB | Most accurate |
+
+### AWS (Amazon Transcribe)
+When running in AWS mode, the output audio is automatically re-uploaded to a temporary S3 bucket and submitted to Amazon Transcribe. The resulting transcript is downloaded to `--dest-folder`.
+
+```bash
+python -m mediaconvert.main --job-type video-to-audio --preset all \
+  --input-files interview.mp4 --dest-folder /output \
+  --transcribe --language en
+```
+
+> **Note:** AWS Transcribe language codes use a region suffix (e.g. `en` → `en-US`, `fr` → `fr-FR`). The tool auto-converts short codes for English; for other languages pass the full code (e.g. `fr-FR`, `es-ES`).
 
 ---
 
