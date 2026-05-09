@@ -156,6 +156,7 @@ def _process_file(
 
     docker_cmd = _build_docker_run(abs_input, abs_dest, use_gpu, watermark_dir, command)
     try:
+        console.print(f"  [dim]Executing Docker command for {filename}...[/dim]")
         subprocess.run(docker_cmd, check=True, capture_output=True)
         progress.update(task, description=f"[green]✓ {filename}[/green]", completed=1, total=1)
     except subprocess.CalledProcessError as e:
@@ -167,6 +168,7 @@ def _process_file(
         thumb_cmd = get_thumbnail_command(filename)
         thumb_docker = _build_docker_run(abs_input, abs_dest, False, None, thumb_cmd)
         try:
+            console.print(f"  [dim]Executing Docker command for thumbnail generation...[/dim]")
             subprocess.run(thumb_docker, check=True, capture_output=True)
             console.print(f"  [dim]Thumbnail generated for {filename}[/dim]")
         except subprocess.CalledProcessError as e:

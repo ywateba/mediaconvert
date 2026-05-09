@@ -106,6 +106,7 @@ def run_local_transcription(
         docker_cmd += [docker_image] + transcription_cmd
 
         try:
+            console.print(f"  [dim]Executing Docker transcription command for {audio_filename}...[/dim]")
             subprocess.run(docker_cmd, check=True, capture_output=True)
             stem = Path(audio_filename).stem
             console.print(f"  [green]✓ Transcript saved:[/green] {stem}.txt")
