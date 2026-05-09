@@ -1,204 +1,308 @@
 # MediaConvert Job Launcher
 
-This project is a simple AWS MediaConvert job launcher that uploads local input files to a temporary S3 bucket, starts MediaConvert jobs using JSON templates, waits for completion, downloads outputs, and cleans up the temporary bucket.
+A CLI tool for transcoding media files using either **AWS MediaConvert** (cloud) or a **local Docker** environment (cost-free). Supports intelligent job templates, parallel processing, AI-powered source separation, watermarking, and thumbnail generation.
+
+---
 
 ## Features
 
-- Template-driven MediaConvert job settings based on job type
-- Support for different job types: video-to-video, video-to-audio, audio-to-audio
-- Configurable input selection:
-  - folder path + glob filter
-  - explicit file paths list
-- CLI support for specifying job types, templates, input sources, and output settings
-- Interactive job creation wizard with guided prompts
-- Automatic temporary bucket creation and cleanup
-- Download of output assets from S3 to a local destination folder
+| Feature | AWS Mode | Local Docker Mode |
+|---|---|---|
+| Video transcoding | ✅ | ✅ (FFmpeg) |
+| Audio extraction | ✅ | ✅ (FFmpeg / SoX) |
+| Vocal/instrumental separation | ❌ | ✅ (Demucs AI) |
+| Parallel processing | ✅ (per-file jobs) | ✅ (ThreadPool) |
+| Watermark overlay | ✅ (Image Inserter) | ✅ (FFmpeg overlay) |
+| Thumbnail generation | ✅ (Frame Capture) | ✅ (FFmpeg) |
+| GPU acceleration | ❌ | ✅ (NVIDIA Docker) |
+| Rich progress UI | ✅ | ✅ |
+
+---
 
 ## Project Structure
 
-- `main.py` - main application logic and CLI entrypoint with interactive wizard support
-- `templates/video-to-video.json` - template for video format conversion
-- `templates/video-to-audio.json` - template for extracting audio from video
-- `templates/audio-to-audio.json` - template for audio format conversion
-- `app.py` - CDK stack for creating the MediaConvert IAM role
-- `cdk.json`, `trust-policy.json` - supporting AWS CDK files
+```
+mediaconvert/
+├── src/
+│   └── mediaconvert/          # Core Python package
+│       ├── main.py            # Entry point
+│       ├── cli.py             # Argument parsing
+│       ├── pipeline.py        # AWS MediaConvert pipeline
+│       ├── local_jobs.py      # Local Docker pipeline
+│       ├── inputs.py          # File resolution & interactive wizard
+│       ├── templates.py       # Job template loading & manipulation
+│       ├── settings.py        # Constants and configuration
+│       ├── aws_clients.py     # Boto3 session factory
+│       └── app.py             # CDK infrastructure stack
+├── src/mediaconvert/templates/  # JSON job templates for AWS MediaConvert
+├── tests/
+│   └── python/unit/           # Pytest unit tests
+├── Dockerfile                 # CUDA-enabled image for local processing
+├── requirements.txt           # Runtime dependencies
+├── tox.ini                    # Test runner configuration
+└── infra/
+    └── python/                # CDK infrastructure config
+```
+
+---
 
 ## Requirements
 
-- Python 3.10+ (or compatible)
-- `boto3` installed
-- AWS credentials configured for the chosen profile
-- MediaConvert IAM role ARN configured in `main.py`
+### For AWS mode
+- Python 3.10+
+- `boto3`, `rich` (see `requirements.txt`)
+- AWS credentials configured (profile: `personal`, region: `us-east-1`)
+- MediaConvert IAM Role ARN set in `src/mediaconvert/settings.py`
 
-## Configuration
+### For Local Docker mode
+- Docker installed and running
+- For GPU acceleration: NVIDIA Container Toolkit (`nvidia-docker2`)
 
-Edit `main.py` to set the following values:
+---
 
-- `PROFILE_NAME` - AWS CLI profile name
-- `SOURCE_FOLDER` - default input folder when `--input-folder` is not provided
-- `DEST_FOLDER` - local output download folder
-- `REGION` - AWS region for MediaConvert
-- `ROLE_ARN` - ARN of the MediaConvert service role
+## Setup
 
-## Job Types and Templates
-
-Job settings are read from JSON files in the `templates/` folder based on the job type and optional preset.
-
-### Conversion jobs
-These jobs transform input formats without extracting a separate component.
-
-- `video-to-video.json` - convert video to different video format/codec (default)
-- `video-to-video-youtube-high.json` - YouTube high quality (1080p, high bitrate)
-- `video-to-video-youtube-medium.json` - YouTube medium quality (720p, medium bitrate)
-- `video-to-video-youtube-low.json` - YouTube low quality (480p, lower bitrate)
-- `video-to-video-facebook.json` - Facebook optimized (720p, MP4)
-- `video-to-video-instagram.json` - Instagram optimized (1080x1080 square, MP4)
-- `audio-to-audio.json` - convert audio to different audio format/codec (default)
-
-### Extraction jobs
-These jobs extract or isolate audio/video components.
-
-- `video-to-audio-all.json` - extract all audio from video (default)
-- `video-to-audio-vocals.json` - extract vocals track from video (assumes track 1)
-- `video-to-audio-instrumental.json` - extract instrumental track from video (assumes track 2)
-- `video-to-audio-left-channel.json` - extract left audio channel only from video
-- `video-to-audio-right-channel.json` - extract right audio channel only from video
-- `audio-to-audio-all.json` - preserve the full audio input
-- `audio-to-audio-vocals.json` - extract vocals from audio (assumes track 1)
-- `audio-to-audio-instrumental.json` - extract instrumental from audio (assumes track 2)
-- `audio-to-audio-left-channel.json` - extract left audio channel only from audio
-- `audio-to-audio-right-channel.json` - extract right audio channel only from audio
-
-## Presets
-
-For `video-to-video` jobs, you can use presets optimized for specific platforms:
-
-- `youtube-high`: 1080p, high quality for YouTube uploads
-- `youtube-medium`: 720p, balanced quality for YouTube
-- `youtube-low`: 480p, lower quality for faster uploads
-- `facebook`: 720p, optimized for Facebook sharing
-- `instagram`: 1080x1080 square format, optimized for Instagram
-
-For `video-to-audio` jobs, you can extract specific audio components:
-
-- `all`: Extract complete audio track (default)
-- `vocals`: Extract vocals (assumes vocals are on audio track 1)
-- `instrumental`: Extract instrumental (assumes instrumental is on audio track 2)
-- `left-channel`: Extract left stereo channel only
-- `right-channel`: Extract right stereo channel only
-
-For `audio-to-audio` jobs, you can similarly select audio extraction presets:
-
-- `all`: Preserve the full audio input
-- `vocals`: Extract vocals from track 1
-- `instrumental`: Extract instrumental from track 2
-- `left-channel`: Extract left stereo channel only
-- `right-channel`: Extract right stereo channel only
-
-**Note**: When running jobs on AWS, channel extraction only isolates left/right stereo channels and is not AI-driven separation. However, when using the `--local` flag, the `vocals` and `instrumental` presets will leverage **Demucs** for true AI-based source separation natively on your machine!
-
-All presets use AAC audio and MP4 container by default, with normalization applied.
-## Usage
-
+### 1. Install Python dependencies
 ```bash
-python main.py --job-type video-to-video --preset youtube-high --input-folder /path/to/videos
+pip install -r requirements.txt
+```
+
+### 2. (Optional) Deploy the IAM Role via CDK
+```bash
+cd infra/python
+cdk deploy
+```
+
+### 3. Run from the src directory
+```bash
+cd src
+python -m mediaconvert.main [options]
+```
+
+Or run directly:
+```bash
+PYTHONPATH=src python src/mediaconvert/main.py [options]
+```
+
+---
+
+## AWS Mode Usage
+
+### Basic transcoding
+```bash
+python -m mediaconvert.main --job-type video-to-video --preset youtube-high \
+  --input-folder /path/to/videos --dest-folder /path/to/output
 ```
 
 ### List available templates and presets
-
 ```bash
-python main.py --list-templates
-python main.py --list-presets
+python -m mediaconvert.main --list-templates
+python -m mediaconvert.main --list-presets
+```
+
+### Extract audio from video
+```bash
+python -m mediaconvert.main --job-type video-to-audio --preset all \
+  --input-files /path/to/video.mp4 --dest-folder /output
+```
+
+### Audio format conversion
+```bash
+python -m mediaconvert.main --job-type audio-to-audio --preset left-channel \
+  --input-files song.mp3 --dest-folder /output
+```
+
+### Override output encoding settings
+```bash
+python -m mediaconvert.main --job-type video-to-video \
+  --input-folder /tmp/videos \
+  --output-container MOV \
+  --output-video-codec H_265 \
+  --output-bitrate 5000000
+```
+
+### Add a watermark overlay (optional)
+```bash
+python -m mediaconvert.main --job-type video-to-video --preset youtube-high \
+  --input-folder /tmp/videos --dest-folder /output \
+  --watermark /path/to/logo.png
+```
+
+### Generate a thumbnail alongside the output
+```bash
+python -m mediaconvert.main --job-type video-to-video --preset youtube-high \
+  --input-folder /tmp/videos --dest-folder /output \
+  --thumbnail
 ```
 
 ### Run the interactive wizard
-
 ```bash
-python main.py --interactive
+python -m mediaconvert.main --interactive
 ```
 
-### Extract specific audio components
+---
 
-```bash
-python main.py --job-type video-to-audio --preset vocals --input-files song.mp4
-python main.py --job-type video-to-audio --preset instrumental --input-files song.mp4
-python main.py --job-type video-to-audio --preset left-channel --input-files song.mp4
-```
+## Local Docker Mode Usage
 
-### Audio-to-audio presets
+Local mode bypasses AWS entirely, using FFmpeg, SoX, and Demucs running inside a Docker container. All input/output directories are mounted as volumes — no files leave your machine.
 
-```bash
-python main.py --job-type audio-to-audio --preset all --input-files song.mp3
-python main.py --job-type audio-to-audio --preset vocals --input-files song.mp3
-python main.py --job-type audio-to-audio --preset instrumental --input-files song.mp3
-python main.py --job-type audio-to-audio --preset right-channel --input-files song.mp3
-```
-
-### Specify destination folder
-
-```bash
-python main.py --job-type video-to-video --preset youtube-high --input-folder /path/to/videos --dest-folder /path/to/output
-```
-
-### Specify output settings
-
-```bash
-python main.py --job-type video-to-video --input-folder /tmp/videos --output-container MOV --output-video-codec H_265 --output-bitrate 5000000
-```
-
-## Input selection behavior
-
-- `--input-files` takes precedence if provided
-- Otherwise `--input-folder` is used with `--input-filter` (defaults based on job type if not specified)
-- Default filters per job type:
-  - video-to-video: `*.mov`
-  - video-to-audio: `*.mov`
-  - audio-to-audio: `*.mp3`
-
-## Output settings
-
-You can override output settings from the template:
-
-- `--output-container` - container format (MP4, MOV, etc.)
-- `--output-video-codec` - video codec (H_264, H_265, etc.)
-- `--output-audio-codec` - audio codec (AAC, MP3, etc.)
-- `--output-bitrate` - bitrate in bits per second (applied to video or audio depending on job type)
-
-## Notes
-
-- The script creates a temporary S3 bucket for each run and deletes it when finished.
-- Outputs are downloaded from the bucket `output/` prefix into `DEST_FOLDER`.
-- If multiple input files share the same name, the script uploads duplicate names using numbered suffixes.
-
-## Extending the project
-
-- Add new job types and corresponding templates to `templates/`
-- Extend `main.py` to support additional MediaConvert output group types
-- Add more output setting overrides
-- Add AWS authentication or environment-based configuration handling
-- Add unit tests for template loading and input resolution
-
-## Local Processing with Docker
-
-For cost-free local processing of supported jobs, you can bypass AWS MediaConvert entirely. We provide a Docker implementation that includes FFmpeg, SoX, and Demucs for video/audio processing and true AI source separation.
-
-### Build the Docker Image
-
-Before running local jobs, you must build the image once:
+### Step 1: Build the Docker image (once)
 ```bash
 docker build -t mediaconvert-local .
 ```
 
-### Run Local Jobs
+> **GPU builds**: The Dockerfile uses a PyTorch CUDA base image. If you don't have an NVIDIA GPU, the image still works in CPU mode.
 
-Simply add the `--local` flag to any standard command. The CLI will automatically spawn a Docker container and mount the necessary input and output directories:
-
+### Step 2: Run local jobs with `--local`
 ```bash
-python main.py --local --job-type video-to-video --preset youtube-high --input-folder /path/to/videos --dest-folder /path/to/output
+python -m mediaconvert.main --local --job-type video-to-video --preset youtube-high \
+  --input-folder /path/to/videos --dest-folder /path/to/output
 ```
 
-### Supported Local Jobs
+### Enable GPU acceleration
+Requires [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html).
+```bash
+python -m mediaconvert.main --local --gpu --job-type video-to-audio --preset vocals \
+  --input-files song.mp4 --dest-folder /output
+```
 
-- **video-to-video**: Basic transcoding with FFmpeg (presets: youtube-high, youtube-medium, youtube-low, facebook, instagram).
-- **video-to-audio**: Audio extraction (presets: all, left-channel, right-channel with FFmpeg; vocals, instrumental with Demucs).
-- **audio-to-audio**: Audio conversion (presets: all, left-channel, right-channel with SoX; vocals, instrumental with Demucs).
+### AI vocal separation (local)
+The `vocals` and `instrumental` presets use **Demucs** for true AI-based source separation:
+```bash
+# Extract vocals only
+python -m mediaconvert.main --local --job-type video-to-audio --preset vocals \
+  --input-files concert.mp4 --dest-folder /output
+
+# Extract instrumental (no vocals)
+python -m mediaconvert.main --local --job-type audio-to-audio --preset instrumental \
+  --input-files song.mp3 --dest-folder /output
+```
+
+### Watermark (local)
+```bash
+python -m mediaconvert.main --local --job-type video-to-video --preset youtube-high \
+  --input-folder /tmp/videos --dest-folder /output \
+  --watermark /path/to/logo.png
+```
+
+### Thumbnail (local)
+```bash
+python -m mediaconvert.main --local --job-type video-to-video \
+  --input-folder /tmp/videos --dest-folder /output \
+  --thumbnail
+```
+
+---
+
+## Job Types & Presets
+
+### `video-to-video`
+Transcode video to a different format or quality level.
+
+| Preset | Description |
+|---|---|
+| `youtube-high` | 1080p, H.264 slow preset, CRF 18, 192k AAC |
+| `youtube-medium` | 720p, H.264 fast preset, CRF 23, 128k AAC |
+| `youtube-low` | 480p, H.264 very fast, CRF 28, 96k AAC |
+| `facebook` | Same as youtube-medium, optimized for Facebook |
+| `instagram` | 1080p, scaled to fit, MP4 |
+| *(none)* | Default template encoding |
+
+### `video-to-audio`
+Extract or separate audio from a video file.
+
+| Preset | Local Tool | Description |
+|---|---|---|
+| `all` | FFmpeg | Extract full audio track as MP3 |
+| `left-channel` | FFmpeg | Extract left stereo channel only |
+| `right-channel` | FFmpeg | Extract right stereo channel only |
+| `vocals` | Demucs | AI separation — vocals only |
+| `instrumental` | Demucs | AI separation — no vocals |
+
+### `audio-to-audio`
+Convert or process audio files.
+
+| Preset | Local Tool | Description |
+|---|---|---|
+| `all` | SoX | Convert full audio |
+| `left-channel` | SoX | Extract left channel |
+| `right-channel` | SoX | Extract right channel |
+| `vocals` | Demucs | AI separation — vocals only |
+| `instrumental` | Demucs | AI separation — no vocals |
+
+---
+
+## CLI Reference
+
+```
+usage: main.py [-h]
+               [--job-type {video-to-video,video-to-audio,audio-to-audio}]
+               [--preset PRESET]
+               [--input-folder INPUT_FOLDER]
+               [--input-filter INPUT_FILTER]
+               [--input-files INPUT_FILES [INPUT_FILES ...]]
+               [--dest-folder DEST_FOLDER]
+               [--output-container OUTPUT_CONTAINER]
+               [--output-video-codec OUTPUT_VIDEO_CODEC]
+               [--output-audio-codec OUTPUT_AUDIO_CODEC]
+               [--output-bitrate OUTPUT_BITRATE]
+               [--interactive]
+               [--local]
+               [--gpu]
+               [--watermark WATERMARK]
+               [--thumbnail]
+               [--list-templates]
+               [--list-presets]
+```
+
+| Flag | Description |
+|---|---|
+| `--job-type` | Type of conversion (`video-to-video`, `video-to-audio`, `audio-to-audio`) |
+| `--preset` | Preset name for the job type |
+| `--input-folder` | Folder of input files |
+| `--input-filter` | Glob filter within input folder (e.g. `*.mp4`) |
+| `--input-files` | One or more explicit file paths |
+| `--dest-folder` | Local destination folder for output files |
+| `--output-container` | Override output container (e.g. `MOV`, `MP4`) |
+| `--output-video-codec` | Override video codec (e.g. `H_264`, `H_265`) |
+| `--output-audio-codec` | Override audio codec (e.g. `AAC`, `MP3`) |
+| `--output-bitrate` | Override bitrate in bits/second |
+| `--interactive` | Launch interactive job creation wizard |
+| `--local` | Run job locally with Docker instead of AWS |
+| `--gpu` | Enable GPU acceleration (local mode, requires NVIDIA Docker) |
+| `--watermark` | Path to a PNG image to overlay on video outputs (optional) |
+| `--thumbnail` | Generate a thumbnail image alongside video outputs |
+| `--list-templates` | Print available templates and exit |
+| `--list-presets` | Print available presets by job type and exit |
+
+---
+
+## Input Selection
+
+- `--input-files` takes precedence if provided
+- Otherwise `--input-folder` is used with `--input-filter`
+- Default glob filters per job type:
+  - `video-to-video`: `*.mov`
+  - `video-to-audio`: `*.mov`
+  - `audio-to-audio`: `*.mp3`
+
+---
+
+## Running Tests
+
+```bash
+# Run full test suite (uses tox virtual env)
+conda run -n mediaconvert tox
+
+# Or run directly with pytest
+PYTHONPATH=src pytest tests/python/unit/ --cov=src/mediaconvert --cov-report=term-missing
+```
+
+---
+
+## Extending the Project
+
+- **New presets**: Add a JSON file to `src/mediaconvert/templates/` following the naming convention `<job-type>-<preset>.json`
+- **New job types**: Add to `JOB_TYPES` in `settings.py`, create a template, and map a local command in `local_jobs.py`
+- **New output settings**: Add to `apply_output_settings()` in `templates.py`
+- **New CLI flags**: Add to `parse_args()` in `cli.py` and wire them through `main.py`
