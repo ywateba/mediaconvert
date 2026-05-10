@@ -2,9 +2,9 @@
     "job_type": "audio-to-audio",
     "preset": "vocals",
     "input_files": [
-        "C:\\Users\\YAI14\\Music\\job\\input\\MP3Now.com_YouTube_Ata_Media_g3fMzXRUb3k_009_128k.mp3"
+        "C:\\Users\\YAI14\\Music\\jobs\\input\\JULIANO-AVOUNDE_009_128k.mp3"
     ],
-    "dest_folder": "C:\\Users\\YAI14\\Music\\job\\output",
+    "dest_folder": "C:\\Users\\YAI14\\Music\\jobs\\output",
     "transcribe": true,
     "transcriber": "mms",
     "language": "ewe",

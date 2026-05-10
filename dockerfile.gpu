@@ -1,4 +1,4 @@
-FROM pytorch/pytorch:2.4.0-cuda11.8-cudnn9-runtime
+FROM pytorch/pytorch:2.5.1-cuda12.1-cudnn9-runtime
 
 # 1. Add --no-install-recommends to keep apt dependencies lean
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -7,9 +7,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsox-fmt-all \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Install torchaudio explicitly matching the torch version (2.4.0)
-RUN pip install --no-cache-dir torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cu118 \
-    && pip install --no-cache-dir demucs openai-whisper transformers librosa soundfile
+# 2. Install torchaudio explicitly matching the torch version (2.5.1)
+RUN pip install --no-cache-dir torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu121 \
+    && pip install --no-cache-dir --upgrade transformers \
+    && pip install --no-cache-dir demucs openai-whisper  accelerate librosa soundfile
 
 WORKDIR /workdir
 

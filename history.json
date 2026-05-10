@@ -1,0 +1,27 @@
+[
+  {
+    "timestamp": "2026-05-10T01:23:59.142390",
+    "input": "C:\\Users\\YAI14\\Music\\jobs\\input\\JULIANO-AVOUNDE_009_128k.mp3",
+    "operation": "audio-to-audio",
+    "outputs": [
+      "C:\\Users\\YAI14\\Music\\jobs\\output\\JULIANO-AVOUNDE_009_128k.wav"
+    ],
+    "params": {
+      "preset": "vocals"
+    }
+  },
+  {
+    "timestamp": "2026-05-10T01:28:34.722454",
+    "input": "C:\\Users\\YAI14\\Music\\jobs\\input\\JULIANO-AVOUNDE_009_128k.mp3",
+    "operation": "transcribe",
+    "outputs": [
+      "C:\\Users\\YAI14\\Music\\jobs\\output\\JULIANO-AVOUNDE_009_128k.txt",
+      "C:\\Users\\YAI14\\Music\\jobs\\output\\JULIANO-AVOUNDE_009_128k.srt",
+      "C:\\Users\\YAI14\\Music\\jobs\\output\\JULIANO-AVOUNDE_009_128k.vtt"
+    ],
+    "params": {
+      "transcriber": "mms",
+      "language": "ewe"
+    }
+  }
+]

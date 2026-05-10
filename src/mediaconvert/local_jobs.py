@@ -8,6 +8,7 @@ from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeElapsedColumn
 
 from mediaconvert.inputs import resolve_input_files
+from mediaconvert.history import log_job_operation
 from mediaconvert.settings import JOB_TYPES
 from mediaconvert.transcribe import AUDIO_OUTPUT_JOB_TYPES, run_local_transcription
 
@@ -159,6 +160,21 @@ def _process_file(
         console.print(f"  [dim]Executing Docker command for {filename}...[/dim]")
         subprocess.run(docker_cmd, check=True, capture_output=True)
         progress.update(task, description=f"[green]✓ {filename}[/green]", completed=1, total=1)
+        
+        # Log main operation
+        stem = Path(filename).stem
+        main_out = None
+        if job_type == "video-to-video":
+            ext = f".{output_settings['container'].lower()}" if output_settings and "container" in output_settings else ".mp4"
+            main_out = str(Path(abs_dest) / f"{stem}{ext}")
+        elif job_type == "video-to-audio":
+            main_out = str(Path(abs_dest) / f"{stem}.mp3")
+        elif job_type == "audio-to-audio":
+            main_out = str(Path(abs_dest) / f"{stem}.wav")
+            
+        if main_out:
+            log_job_operation(str(file_path), job_type, [main_out], {"preset": preset})
+            
     except subprocess.CalledProcessError as e:
         progress.update(task, description=f"[red]✗ {filename}[/red]", completed=1, total=1)
         console.print(f"[red]Error processing {filename}:[/red] {e.stderr.decode(errors='replace')}")
@@ -171,6 +187,7 @@ def _process_file(
             console.print(f"  [dim]Executing Docker command for thumbnail generation...[/dim]")
             subprocess.run(thumb_docker, check=True, capture_output=True)
             console.print(f"  [dim]Thumbnail generated for {filename}[/dim]")
+            log_job_operation(str(file_path), "thumbnail", [str(Path(abs_dest) / f"{Path(filename).stem}_thumbnail.jpg")])
         except subprocess.CalledProcessError as e:
             console.print(f"  [yellow]Warning: Thumbnail failed for {filename}:[/yellow] {e.stderr.decode(errors='replace')}")
 
@@ -189,7 +206,15 @@ def _process_file(
             model=whisper_model,
             mms_model=mms_model,
             transcriber=transcriber,
+            progress=progress,
         )
+        # Log transcription
+        audio_stem = Path(audio_out).stem
+        log_job_operation(str(file_path), "transcribe", [
+            str(Path(abs_dest) / f"{audio_stem}.txt"),
+            str(Path(abs_dest) / f"{audio_stem}.srt"),
+            str(Path(abs_dest) / f"{audio_stem}.vtt")
+        ], {"transcriber": transcriber, "language": language})
 
 
 def run_local_pipeline(

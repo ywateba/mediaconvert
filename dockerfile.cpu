@@ -6,9 +6,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsox-fmt-all \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PyTorch CPU-only version (2.4.0) first, then the ML libraries
-RUN pip install --no-cache-dir torch==2.4.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir demucs openai-whisper transformers librosa soundfile
+# Install PyTorch CPU-only version (2.5.1) first, then the ML libraries
+RUN pip install --no-cache-dir torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir demucs openai-whisper transformers accelerate librosa soundfile
 
 WORKDIR /workdir
 

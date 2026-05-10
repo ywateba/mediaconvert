@@ -17,6 +17,7 @@ A CLI tool for transcoding media files using either **AWS MediaConvert** (cloud)
 | Speech-to-text transcription | ✅ (AWS Transcribe) | ✅ (Whisper / Meta MMS) |
 | GPU acceleration | ❌ | ✅ (NVIDIA Docker) |
 | Rich progress UI | ✅ | ✅ |
+| Web Dashboard | ❌ | ✅ (React / FastAPI) |
 
 ---
 
@@ -141,6 +142,26 @@ python -m mediaconvert.main --job-type video-to-video --preset youtube-high \
 ```bash
 python -m mediaconvert.main --interactive
 ```
+
+---
+
+## Web Dashboard
+
+The project now includes a premium web interface for managing jobs visually. It features a modern dark mode dashboard, real-time job monitoring, and a guided form for complex configurations.
+
+### 1. Setup
+Ensure you have installed the additional web dependencies:
+```bash
+pip install fastapi uvicorn python-multipart
+cd web-ui && npm install
+```
+
+### 2. Launch
+Run the convenience script from the root directory:
+```powershell
+./run_web.ps1
+```
+The dashboard will be available at `http://localhost:5173` and the API at `http://localhost:8000`.
 
 ---
 

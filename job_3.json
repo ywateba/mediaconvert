@@ -1,0 +1,14 @@
+{
+    "job_type": "audio-to-audio",
+    "preset": "vocals",
+    "input_files": [
+        "C:\\Users\\YAI14\\Music\\jobs\\input\\JULIANO-AVOUNDE_009_128k.mp3"
+    ],
+    "dest_folder": "C:\\Users\\YAI14\\Music\\jobs\\output",
+    "transcribe": true,
+    "transcriber": "mms",
+    "language": "ewe",
+    "mms_model": "facebook/mms-1b-all",
+    "local": true,
+    "gpu": true
+}

@@ -69,6 +69,7 @@ def run_local_transcription(
     mms_model: str = "facebook/mms-1b-all",
     docker_image: str = "mediaconvert-local",
     transcriber: str = "whisper",
+    progress = None,
 ) -> None:
     """
     Run Whisper or MMS inside Docker for each audio file in audio_filenames.
@@ -78,7 +79,11 @@ def run_local_transcription(
     src_dir = str(Path(__file__).parent.parent.absolute())
     
     for audio_filename in audio_filenames:
-        console.print(f"  [cyan]Transcribing[/cyan] [bold]{audio_filename}[/bold] using {transcriber.upper()}...")
+        task = None
+        if progress:
+            task = progress.add_task(f"  [cyan]Transcribe[/cyan] {audio_filename}", total=None)
+        else:
+            console.print(f"  [cyan]Transcribing[/cyan] [bold]{audio_filename}[/bold] using {transcriber.upper()}...")
         
         if transcriber == "mms":
             transcription_cmd = get_mms_command(audio_filename, language, mms_model)
@@ -106,11 +111,15 @@ def run_local_transcription(
         docker_cmd += [docker_image] + transcription_cmd
 
         try:
-            console.print(f"  [dim]Executing Docker transcription command for {audio_filename}...[/dim]")
             subprocess.run(docker_cmd, check=True, capture_output=True)
-            stem = Path(audio_filename).stem
-            console.print(f"  [green]✓ Transcript saved:[/green] {stem}.txt")
+            if progress:
+                progress.update(task, description=f"  [green]✓ Transcribed[/green] {audio_filename}", completed=1, total=1)
+            else:
+                stem = Path(audio_filename).stem
+                console.print(f"  [green]✓ Transcript saved:[/green] {stem}.txt")
         except subprocess.CalledProcessError as e:
+            if progress:
+                progress.update(task, description=f"  [red]✗ Transcribe failed[/red] {audio_filename}", completed=1, total=1)
             console.print(f"  [red]✗ Transcription failed for {audio_filename}:[/red] {e.stderr.decode(errors='replace')}")
 
 
